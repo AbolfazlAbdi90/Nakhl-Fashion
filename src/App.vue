@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import {
   Search,
   ShoppingBag,
-  Sun,
-  Moon,
   Menu,
   X,
   ArrowLeft,
@@ -169,13 +167,21 @@ const activeCategory = ref('all')
 const searchQuery = ref('')
 const cart = ref<CartItem[]>([])
 const favorites = ref<number[]>([])
-const isDark = ref(false)
 const isCartOpen = ref(false)
 const isFavoritesOpen = ref(false)
 const isMobileMenuOpen = ref(false)
 const toastMessage = ref('')
 const toastVisible = ref(false)
 const currentTestimonial = ref(0)
+const activeTestimonial = computed(() => {
+  return (
+    testimonials[currentTestimonial.value] ?? {
+      name: '',
+      text: '',
+      role: '',
+    }
+  )
+})
 
 const contactForm = ref({
   name: '',
@@ -329,14 +335,6 @@ function checkout() {
   isCartOpen.value = false
 }
 
-// Theme
-function toggleTheme() {
-  isDark.value = !isDark.value
-  document.documentElement.classList.toggle('dark', isDark.value)
-
-  localStorage.setItem('nakhl-theme', isDark.value ? 'dark' : 'light')
-}
-
 // Contact
 function submitContact() {
   if (
@@ -387,19 +385,17 @@ function subscribeNewsletter() {
 
 // Testimonials
 function nextTestimonial() {
+  if (testimonials.length === 0) return
   currentTestimonial.value = (currentTestimonial.value + 1) % testimonials.length
 }
 
 function previousTestimonial() {
+  if (testimonials.length === 0) return
   currentTestimonial.value =
     (currentTestimonial.value - 1 + testimonials.length) % testimonials.length
 }
 
 onMounted(() => {
-  const savedTheme = localStorage.getItem('nakhl-theme')
-  isDark.value = savedTheme === 'dark'
-  document.documentElement.classList.toggle('dark', isDark.value)
-
   try {
     const savedCart = JSON.parse(localStorage.getItem('nakhl-cart') || '[]')
 
@@ -430,7 +426,7 @@ onMounted(() => {
 <template>
   <div
     dir="rtl"
-    class="min-h-screen overflow-x-hidden bg-[#faf7f1] text-[#382a20] transition-colors duration-300 dark:bg-[#1e1915] dark:text-[#f5ede4]"
+    class="min-h-screen overflow-x-hidden bg-[#faf7f1] text-[#382a20] transition-colors duration-300"
   >
     <!-- Announcement -->
     <div class="bg-[#493326] px-4 py-2.5 text-center text-xs text-white">
@@ -440,9 +436,7 @@ onMounted(() => {
     </div>
 
     <!-- Header -->
-    <header
-      class="sticky top-0 z-40 border-b border-[#e9dfd3] bg-[#faf7f1]/95 backdrop-blur-xl dark:border-[#40352c] dark:bg-[#241e19]/95"
-    >
+    <header class="sticky top-0 z-40 border-b border-[#e9dfd3] bg-[#faf7f1]/95 backdrop-blur-xl">
       <div class="mx-auto flex h-[78px] max-w-[1400px] items-center justify-between px-5 lg:px-12">
         <a href="#home" class="flex items-center gap-3">
           <div
@@ -456,7 +450,7 @@ onMounted(() => {
           </div>
         </a>
 
-        <nav class="hidden items-center gap-8 text-sm text-[#79695d] dark:text-[#c4b5a6] lg:flex">
+        <nav class="hidden items-center gap-8 text-sm text-[#79695d] lg:flex">
           <a href="#home" class="transition hover:text-[#987456]">خانه</a>
           <a href="#collection" class="transition hover:text-[#987456]">کالکشن</a>
           <a href="#products" class="transition hover:text-[#987456]">محصولات</a>
@@ -468,7 +462,7 @@ onMounted(() => {
           <!-- Favorites button -->
           <button
             @click="isFavoritesOpen = true"
-            class="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[#e5d9cb] transition hover:border-[#79543d] hover:bg-[#79543d] hover:text-white dark:border-[#514337]"
+            class="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[#e5d9cb] transition hover:border-[#79543d] hover:bg-[#79543d] hover:text-white"
             aria-label="علاقه‌مندی‌ها"
           >
             <Heart :size="18" />
@@ -483,7 +477,7 @@ onMounted(() => {
           <!-- Cart -->
           <button
             @click="isCartOpen = true"
-            class="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[#e5d9cb] transition hover:border-[#79543d] hover:bg-[#79543d] hover:text-white dark:border-[#514337]"
+            class="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[#e5d9cb] transition hover:border-[#79543d] hover:bg-[#79543d] hover:text-white"
             aria-label="سبد خرید"
           >
             <ShoppingBag :size="18" />
@@ -496,7 +490,7 @@ onMounted(() => {
 
           <button
             @click="isMobileMenuOpen = !isMobileMenuOpen"
-            class="flex h-10 w-10 items-center justify-center rounded-xl border border-[#e5d9cb] lg:hidden dark:border-[#514337]"
+            class="flex h-10 w-10 items-center justify-center rounded-xl border border-[#e5d9cb] lg:hidden"
             aria-label="منو"
           >
             <Menu v-if="!isMobileMenuOpen" :size="19" />
@@ -507,7 +501,7 @@ onMounted(() => {
 
       <nav
         v-if="isMobileMenuOpen"
-        class="flex flex-col gap-5 border-t border-[#e9dfd3] bg-[#faf7f1] px-7 py-6 text-sm dark:border-[#40352c] dark:bg-[#241e19] lg:hidden"
+        class="flex flex-col gap-5 border-t border-[#e9dfd3] bg-[#faf7f1] px-7 py-6 text-sm lg:hidden"
       >
         <a @click="isMobileMenuOpen = false" href="#home">خانه</a>
         <a @click="isMobileMenuOpen = false" href="#collection">کالکشن جدید</a>
@@ -519,9 +513,7 @@ onMounted(() => {
 
     <!-- Hero -->
     <section id="home" class="mx-auto max-w-[1400px] px-5 pb-12 pt-8 lg:px-12 lg:pt-12">
-      <div
-        class="grid overflow-hidden rounded-[28px] bg-[#eee5d8] dark:bg-[#302720] lg:grid-cols-2"
-      >
+      <div class="grid overflow-hidden rounded-[28px] bg-[#eee5d8] lg:grid-cols-2">
         <div class="flex flex-col justify-center px-7 py-14 sm:px-12 lg:px-16 lg:py-20">
           <div
             class="mb-5 flex items-center gap-3 text-xs font-semibold tracking-widest text-[#987456]"
@@ -532,12 +524,12 @@ onMounted(() => {
 
           <h1 class="text-4xl font-extrabold leading-[1.8] sm:text-5xl lg:text-[58px]">
             زیبایی در
-            <span class="text-[#926a4d] dark:text-[#c59b78]">سادگی</span>
+            <span class="text-[#926a4d]">سادگی</span>
             <br />
             معنا پیدا می‌کند.
           </h1>
 
-          <p class="mt-5 max-w-md text-sm leading-9 text-[#827264] dark:text-[#b9a999]">
+          <p class="mt-5 max-w-md text-sm leading-9 text-[#827264]">
             انتخابی متفاوت از پوشاک زنانه با طراحی ظریف، کیفیت ماندگار و جزئیاتی که استایل تو را خاص
             می‌کنند.
           </p>
@@ -561,17 +553,17 @@ onMounted(() => {
           <div class="mt-12 flex items-center gap-4">
             <div class="flex -space-x-3 space-x-reverse">
               <img
-                class="h-9 w-9 rounded-full border-2 border-[#eee5d8] object-cover dark:border-[#302720]"
+                class="h-9 w-9 rounded-full border-2 border-[#eee5d8] object-cover"
                 src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"
                 alt="مشتری"
               />
               <img
-                class="h-9 w-9 rounded-full border-2 border-[#eee5d8] object-cover dark:border-[#302720]"
+                class="h-9 w-9 rounded-full border-2 border-[#eee5d8] object-cover"
                 src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=100"
                 alt="مشتری"
               />
               <img
-                class="h-9 w-9 rounded-full border-2 border-[#eee5d8] object-cover dark:border-[#302720]"
+                class="h-9 w-9 rounded-full border-2 border-[#eee5d8] object-cover"
                 src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=100"
                 alt="مشتری"
               />
@@ -580,9 +572,7 @@ onMounted(() => {
               <div class="flex gap-1 text-xs text-[#b58b50]">
                 <Star v-for="i in 5" :key="i" :size="12" fill="currentColor" />
               </div>
-              <span class="text-[10px] text-[#827264] dark:text-[#b9a999]"
-                >انتخابی برای استایل خاص تو</span
-              >
+              <span class="text-[10px] text-[#827264]">انتخابی برای استایل خاص تو</span>
             </div>
           </div>
         </div>
@@ -605,7 +595,7 @@ onMounted(() => {
       <!-- Benefits -->
       <div class="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div
-          class="flex items-center gap-4 rounded-2xl border border-[#e7dccf] bg-white/50 px-5 py-5 dark:border-[#40352c] dark:bg-[#29221d]"
+          class="flex items-center gap-4 rounded-2xl border border-[#e7dccf] bg-white/50 px-5 py-5"
         >
           <Truck class="text-[#987456]" :size="25" />
           <div>
@@ -614,7 +604,7 @@ onMounted(() => {
           </div>
         </div>
         <div
-          class="flex items-center gap-4 rounded-2xl border border-[#e7dccf] bg-white/50 px-5 py-5 dark:border-[#40352c] dark:bg-[#29221d]"
+          class="flex items-center gap-4 rounded-2xl border border-[#e7dccf] bg-white/50 px-5 py-5"
         >
           <ShieldCheck class="text-[#987456]" :size="25" />
           <div>
@@ -623,7 +613,7 @@ onMounted(() => {
           </div>
         </div>
         <div
-          class="flex items-center gap-4 rounded-2xl border border-[#e7dccf] bg-white/50 px-5 py-5 dark:border-[#40352c] dark:bg-[#29221d]"
+          class="flex items-center gap-4 rounded-2xl border border-[#e7dccf] bg-white/50 px-5 py-5"
         >
           <Headphones class="text-[#987456]" :size="25" />
           <div>
@@ -713,7 +703,7 @@ onMounted(() => {
     </section>
 
     <!-- Products -->
-    <section id="products" class="scroll-mt-24 bg-[#f0e9df] py-20 dark:bg-[#29221d]">
+    <section id="products" class="scroll-mt-24 bg-[#f0e9df] py-20">
       <div class="mx-auto max-w-[1400px] px-5 lg:px-12">
         <div class="mb-9 flex flex-wrap items-end justify-between gap-5">
           <div>
@@ -721,25 +711,21 @@ onMounted(() => {
               >HANDPICKED FOR YOU</span
             >
             <h2 class="mt-3 text-3xl font-extrabold">محصولات منتخب</h2>
-            <p class="mt-3 text-xs text-[#8d7e70] dark:text-[#b9a999]">
-              انتخاب‌هایی خاص برای استایلی متفاوت
-            </p>
+            <p class="mt-3 text-xs text-[#8d7e70]">انتخاب‌هایی خاص برای استایلی متفاوت</p>
           </div>
 
-          <span
-            class="rounded-full bg-[#e5d7c7] px-4 py-2 text-[10px] text-[#79543d] dark:bg-[#40352c] dark:text-[#d3aa86]"
-          >
+          <span class="rounded-full bg-[#e5d7c7] px-4 py-2 text-[10px] text-[#79543d]">
             {{ filteredProducts.length.toLocaleString('fa-IR') }} محصول
           </span>
         </div>
 
         <!-- Search box -->
         <div
-          class="mb-7 flex flex-col gap-4 rounded-2xl border border-[#e1d4c5] bg-[#faf7f1] p-4 dark:border-[#514337] dark:bg-[#342b24] sm:flex-row sm:items-center sm:justify-between sm:p-5"
+          class="mb-7 flex flex-col gap-4 rounded-2xl border border-[#e1d4c5] bg-[#faf7f1] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
         >
           <div class="flex items-center gap-3">
             <div
-              class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#eee4d8] text-[#79543d] dark:bg-[#49392d] dark:text-[#d3aa86]"
+              class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#eee4d8] text-[#79543d]"
             >
               <SlidersHorizontal :size="18" />
             </div>
@@ -750,7 +736,7 @@ onMounted(() => {
           </div>
 
           <div
-            class="flex w-full items-center gap-3 rounded-xl border border-[#e5d9cb] bg-white px-4 sm:max-w-sm dark:border-[#514337] dark:bg-[#29221d]"
+            class="flex w-full items-center gap-3 rounded-xl border border-[#e5d9cb] bg-white px-4 sm:max-w-sm"
           >
             <Search :size="18" class="shrink-0 text-[#987456]" />
             <input
@@ -779,7 +765,7 @@ onMounted(() => {
             :class="
               activeCategory === category.id
                 ? 'border-[#79543d] bg-[#79543d] text-white shadow-md'
-                : 'border-[#d9cbbb] bg-transparent text-[#806f60] hover:border-[#79543d] hover:text-[#79543d] dark:border-[#514337] dark:text-[#c4b5a6]'
+                : 'border-[#d9cbbb] bg-transparent text-[#806f60] hover:border-[#79543d] hover:text-[#79543d] '
             "
             class="rounded-xl border px-5 py-3 text-xs font-medium transition"
           >
@@ -795,7 +781,7 @@ onMounted(() => {
           <article
             v-for="product in filteredProducts"
             :key="product.id"
-            class="group overflow-hidden rounded-[20px] border border-[#e8ddd0] bg-[#faf7f1] transition duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-[#514337] dark:bg-[#342b24]"
+            class="group overflow-hidden rounded-[20px] border border-[#e8ddd0] bg-[#faf7f1] transition duration-300 hover:-translate-y-1 hover:shadow-xl"
           >
             <div class="relative h-[230px] overflow-hidden sm:h-[330px]">
               <img
@@ -844,10 +830,10 @@ onMounted(() => {
               </p>
 
               <div
-                class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#e9dfd3] pt-4 dark:border-[#514337]"
+                class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#e9dfd3] pt-4"
               >
                 <div>
-                  <p class="text-xs font-extrabold text-[#79543d] dark:text-[#d3aa86]">
+                  <p class="text-xs font-extrabold text-[#79543d]">
                     {{ formatPrice(product.price) }}
                   </p>
                   <p v-if="product.oldPrice" class="mt-1 text-[10px] text-[#a89a8d] line-through">
@@ -868,10 +854,7 @@ onMounted(() => {
           </article>
         </div>
 
-        <div
-          v-else
-          class="rounded-2xl border border-dashed border-[#d5c5b4] py-20 text-center dark:border-[#514337]"
-        >
+        <div v-else class="rounded-2xl border border-dashed border-[#d5c5b4] py-20 text-center">
           <Search :size="35" class="mx-auto text-[#a48c75]" />
           <h3 class="mt-4 font-bold">محصولی پیدا نشد!</h3>
           <p class="mt-2 text-xs text-[#928172]">عبارت جستجو یا دسته‌بندی را تغییر بده.</p>
@@ -896,9 +879,7 @@ onMounted(() => {
           </h2>
           <p class="mt-3 text-xs text-[#928172]">محصولاتی که برای خرید بعدی ذخیره کردی.</p>
         </div>
-        <span
-          class="rounded-full bg-[#eee4d8] px-4 py-2 text-xs text-[#79543d] dark:bg-[#40352c] dark:text-[#d3aa86]"
-        >
+        <span class="rounded-full bg-[#eee4d8] px-4 py-2 text-xs text-[#79543d]">
           {{ favorites.length.toLocaleString('fa-IR') }} مورد
         </span>
       </div>
@@ -910,7 +891,7 @@ onMounted(() => {
         <article
           v-for="product in favoriteProducts"
           :key="product.id"
-          class="group overflow-hidden rounded-[20px] border border-[#e8ddd0] bg-[#fdfbf7] dark:border-[#514337] dark:bg-[#342b24]"
+          class="group overflow-hidden rounded-[20px] border border-[#e8ddd0] bg-[#fdfbf7]"
         >
           <div class="relative h-[230px] overflow-hidden sm:h-[300px]">
             <img
@@ -930,9 +911,7 @@ onMounted(() => {
             <span class="text-[10px] text-[#9c8774]">{{ product.categoryLabel }}</span>
             <h3 class="mt-2 text-sm font-bold">{{ product.name }}</h3>
             <div class="mt-4 flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-[#79543d] dark:text-[#d3aa86]">{{
-                formatPrice(product.price)
-              }}</span>
+              <span class="text-xs font-bold text-[#79543d]">{{ formatPrice(product.price) }}</span>
               <button
                 @click="addToCart(product)"
                 :disabled="product.stock === 0"
@@ -948,10 +927,10 @@ onMounted(() => {
 
       <div
         v-else
-        class="rounded-[24px] border border-dashed border-[#d5c5b4] bg-[#fdfbf7] py-16 text-center dark:border-[#514337] dark:bg-[#29221d]"
+        class="rounded-[24px] border border-dashed border-[#d5c5b4] bg-[#fdfbf7] py-16 text-center"
       >
         <div
-          class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#eee4d8] text-[#79543d] dark:bg-[#40352c] dark:text-[#d3aa86]"
+          class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#eee4d8] text-[#79543d]"
         >
           <HeartOff :size="27" />
         </div>
@@ -997,10 +976,7 @@ onMounted(() => {
     </section>
 
     <!-- About -->
-    <section
-      id="about"
-      class="border-y border-[#e9dfd3] bg-[#f6f0e7] py-20 dark:border-[#40352c] dark:bg-[#241e19]"
-    >
+    <section id="about" class="border-y border-[#e9dfd3] bg-[#f6f0e7] py-20">
       <div class="mx-auto grid max-w-[1400px] items-center gap-12 px-5 md:grid-cols-2 lg:px-16">
         <div class="relative">
           <img
@@ -1023,28 +999,26 @@ onMounted(() => {
             <span class="text-[#987456]">جزئیات</span>
             باور داریم.
           </h2>
-          <p class="mt-6 text-sm leading-9 text-[#877768] dark:text-[#b9a999]">
+          <p class="mt-6 text-sm leading-9 text-[#877768]">
             نخل از یک ایده ساده شروع شد؛ ایجاد فضایی برای انتخاب لباس‌هایی که هم زیبا باشند و هم حس
             خوبی به تو بدهند.
           </p>
-          <p class="mt-3 text-sm leading-9 text-[#877768] dark:text-[#b9a999]">
+          <p class="mt-3 text-sm leading-9 text-[#877768]">
             ما تلاش می‌کنیم در هر محصول، کیفیت، سادگی و ظرافت را کنار هم قرار دهیم تا انتخاب تو فقط
             یک خرید نباشد؛ بخشی از استایل شخصی‌ات باشد.
           </p>
 
-          <div
-            class="mt-8 grid grid-cols-3 gap-5 border-t border-[#dfd2c3] pt-7 dark:border-[#514337]"
-          >
+          <div class="mt-8 grid grid-cols-3 gap-5 border-t border-[#dfd2c3] pt-7">
             <div>
-              <h3 class="text-2xl font-extrabold text-[#79543d] dark:text-[#d3aa86]">01</h3>
+              <h3 class="text-2xl font-extrabold text-[#79543d]">01</h3>
               <p class="mt-2 text-[10px] text-[#928172]">انتخاب دقیق</p>
             </div>
             <div>
-              <h3 class="text-2xl font-extrabold text-[#79543d] dark:text-[#d3aa86]">02</h3>
+              <h3 class="text-2xl font-extrabold text-[#79543d]">02</h3>
               <p class="mt-2 text-[10px] text-[#928172]">کیفیت ماندگار</p>
             </div>
             <div>
-              <h3 class="text-2xl font-extrabold text-[#79543d] dark:text-[#d3aa86]">03</h3>
+              <h3 class="text-2xl font-extrabold text-[#79543d]">03</h3>
               <p class="mt-2 text-[10px] text-[#928172]">استایل خاص</p>
             </div>
           </div>
@@ -1061,30 +1035,28 @@ onMounted(() => {
       </div>
 
       <div
-        class="mx-auto mt-12 max-w-3xl rounded-[24px] border border-[#e7dccf] bg-[#fdfbf7] px-7 py-12 text-center dark:border-[#514337] dark:bg-[#29221d] sm:px-16"
+        class="mx-auto mt-12 max-w-3xl rounded-[24px] border border-[#e7dccf] bg-[#fdfbf7] px-7 py-12 text-center sm:px-16"
       >
         <div class="flex justify-center gap-1 text-[#bd935c]">
           <Star v-for="i in 5" :key="i" :size="16" fill="currentColor" />
         </div>
-        <p class="mx-auto mt-7 max-w-xl text-sm leading-9 text-[#766759] dark:text-[#c4b5a6]">
-          «{{ testimonials[currentTestimonial].text }}»
+        <p class="mx-auto mt-7 max-w-xl text-sm leading-9 text-[#766759]">
+          «{{ activeTestimonial.text }}»
         </p>
-        <h3 class="mt-7 text-sm font-bold">{{ testimonials[currentTestimonial].name }}</h3>
-        <span class="mt-1 block text-[10px] text-[#a08e7c]">{{
-          testimonials[currentTestimonial].role
-        }}</span>
+        <h3 class="mt-7 text-sm font-bold">{{ activeTestimonial.name }}</h3>
+        <span class="mt-1 block text-[10px] text-[#a08e7c]">{{ activeTestimonial.role }}</span>
 
         <div class="mt-8 flex justify-center gap-3">
           <button
             @click="previousTestimonial"
-            class="flex h-10 w-10 items-center justify-center rounded-xl border border-[#d9cbbb] text-[#79543d] transition hover:bg-[#79543d] hover:text-white dark:border-[#514337]"
+            class="flex h-10 w-10 items-center justify-center rounded-xl border border-[#d9cbbb] text-[#79543d] transition hover:bg-[#79543d] hover:text-white"
             aria-label="نظر قبلی"
           >
             <ArrowLeft :size="15" />
           </button>
           <button
             @click="nextTestimonial"
-            class="flex h-10 w-10 items-center justify-center rounded-xl border border-[#d9cbbb] text-[#79543d] transition hover:bg-[#79543d] hover:text-white dark:border-[#514337]"
+            class="flex h-10 w-10 items-center justify-center rounded-xl border border-[#d9cbbb] text-[#79543d] transition hover:bg-[#79543d] hover:text-white"
             aria-label="نظر بعدی"
           >
             <ArrowLeft :size="15" class="rotate-180" />
@@ -1094,11 +1066,11 @@ onMounted(() => {
     </section>
 
     <!-- Newsletter -->
-    <section class="bg-[#eae0d3] py-16 dark:bg-[#302720]">
+    <section class="bg-[#eae0d3] py-16">
       <div class="mx-auto flex max-w-5xl flex-col items-center px-5 text-center">
         <Sparkles class="text-[#987456]" :size="26" />
         <h2 class="mt-5 text-2xl font-extrabold">از دنیای نخل باخبر باش</h2>
-        <p class="mt-3 text-xs text-[#887969] dark:text-[#b9a999]">
+        <p class="mt-3 text-xs text-[#887969]">
           برای اطلاع از کالکشن‌های جدید و پیشنهادهای ویژه عضو خبرنامه شو.
         </p>
         <form
@@ -1132,11 +1104,9 @@ onMounted(() => {
 
       <div class="grid gap-10 lg:grid-cols-2">
         <div class="space-y-5">
-          <div
-            class="flex items-center gap-5 rounded-2xl border border-[#e8ddd0] p-5 dark:border-[#514337]"
-          >
+          <div class="flex items-center gap-5 rounded-2xl border border-[#e8ddd0] p-5">
             <div
-              class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#eee4d8] text-[#79543d] dark:bg-[#3c3027] dark:text-[#d3aa86]"
+              class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#eee4d8] text-[#79543d]"
             >
               <Phone :size="20" />
             </div>
@@ -1145,11 +1115,9 @@ onMounted(() => {
               <p class="mt-1 text-xs text-[#928172]">۰۹۱۲۱۲۳۴۵۶۷</p>
             </div>
           </div>
-          <div
-            class="flex items-center gap-5 rounded-2xl border border-[#e8ddd0] p-5 dark:border-[#514337]"
-          >
+          <div class="flex items-center gap-5 rounded-2xl border border-[#e8ddd0] p-5">
             <div
-              class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#eee4d8] text-[#79543d] dark:bg-[#3c3027] dark:text-[#d3aa86]"
+              class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#eee4d8] text-[#79543d]"
             >
               <Mail :size="20" />
             </div>
@@ -1158,11 +1126,9 @@ onMounted(() => {
               <p class="mt-1 text-xs text-[#928172]">hello@nakhlboutique.ir</p>
             </div>
           </div>
-          <div
-            class="flex items-center gap-5 rounded-2xl border border-[#e8ddd0] p-5 dark:border-[#514337]"
-          >
+          <div class="flex items-center gap-5 rounded-2xl border border-[#e8ddd0] p-5">
             <div
-              class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#eee4d8] text-[#79543d] dark:bg-[#3c3027] dark:text-[#d3aa86]"
+              class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#eee4d8] text-[#79543d]"
             >
               <MapPin :size="20" />
             </div>
@@ -1171,11 +1137,9 @@ onMounted(() => {
               <p class="mt-1 text-xs text-[#928172]">تهران، ایران</p>
             </div>
           </div>
-          <div
-            class="flex items-center gap-5 rounded-2xl border border-[#e8ddd0] p-5 dark:border-[#514337]"
-          >
+          <div class="flex items-center gap-5 rounded-2xl border border-[#e8ddd0] p-5">
             <div
-              class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#eee4d8] text-[#79543d] dark:bg-[#3c3027] dark:text-[#d3aa86]"
+              class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#eee4d8] text-[#79543d]"
             >
               <Instagram :size="20" />
             </div>
@@ -1188,7 +1152,7 @@ onMounted(() => {
 
         <form
           @submit.prevent="submitContact"
-          class="rounded-[24px] border border-[#e8ddd0] bg-[#fdfbf7] p-6 dark:border-[#514337] dark:bg-[#29221d] sm:p-9"
+          class="rounded-[24px] border border-[#e8ddd0] bg-[#fdfbf7] p-6 sm:p-9"
         >
           <div class="grid gap-5 sm:grid-cols-2">
             <div>
@@ -1196,7 +1160,7 @@ onMounted(() => {
               <input
                 v-model="contactForm.name"
                 required
-                class="w-full rounded-xl border border-[#e4d8ca] bg-transparent px-4 py-3 text-xs outline-none focus:border-[#79543d] dark:border-[#514337]"
+                class="w-full rounded-xl border border-[#e4d8ca] bg-transparent px-4 py-3 text-xs outline-none focus:border-[#79543d]"
                 placeholder="نام شما"
               />
             </div>
@@ -1206,7 +1170,7 @@ onMounted(() => {
                 v-model="contactForm.phone"
                 required
                 type="tel"
-                class="w-full rounded-xl border border-[#e4d8ca] bg-transparent px-4 py-3 text-xs outline-none focus:border-[#79543d] dark:border-[#514337]"
+                class="w-full rounded-xl border border-[#e4d8ca] bg-transparent px-4 py-3 text-xs outline-none focus:border-[#79543d]"
                 placeholder="شماره تماس"
               />
             </div>
@@ -1216,7 +1180,7 @@ onMounted(() => {
             <label class="mb-2 block text-xs text-[#8e7d6d]">موضوع پیام</label>
             <input
               v-model="contactForm.subject"
-              class="w-full rounded-xl border border-[#e4d8ca] bg-transparent px-4 py-3 text-xs outline-none focus:border-[#79543d] dark:border-[#514337]"
+              class="w-full rounded-xl border border-[#e4d8ca] bg-transparent px-4 py-3 text-xs outline-none focus:border-[#79543d]"
               placeholder="موضوع پیام شما"
             />
           </div>
@@ -1227,7 +1191,7 @@ onMounted(() => {
               v-model="contactForm.message"
               required
               rows="5"
-              class="w-full resize-none rounded-xl border border-[#e4d8ca] bg-transparent px-4 py-3 text-xs outline-none focus:border-[#79543d] dark:border-[#514337]"
+              class="w-full resize-none rounded-xl border border-[#e4d8ca] bg-transparent px-4 py-3 text-xs outline-none focus:border-[#79543d]"
               placeholder="پیامت رو اینجا بنویس..."
             ></textarea>
           </div>
@@ -1317,11 +1281,9 @@ onMounted(() => {
     <Transition name="drawer">
       <aside
         v-if="isCartOpen"
-        class="fixed left-0 top-0 z-[60] flex h-dvh w-full max-w-[420px] flex-col bg-[#faf7f1] text-[#382a20] shadow-2xl dark:bg-[#29221d] dark:text-[#f5ede4]"
+        class="fixed left-0 top-0 z-[60] flex h-dvh w-full max-w-[420px] flex-col bg-[#faf7f1] text-[#382a20] shadow-2xl"
       >
-        <div
-          class="flex items-center justify-between border-b border-[#e7dccf] p-6 dark:border-[#514337]"
-        >
+        <div class="flex items-center justify-between border-b border-[#e7dccf] p-6">
           <div>
             <h3 class="text-lg font-bold">سبد خرید</h3>
             <p class="mt-1 text-[10px] text-[#9b8b7b]">
@@ -1330,7 +1292,7 @@ onMounted(() => {
           </div>
           <button
             @click="isCartOpen = false"
-            class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#e5d9cb] dark:border-[#514337]"
+            class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#e5d9cb]"
             aria-label="بستن سبد"
           >
             <X :size="18" />
@@ -1357,7 +1319,7 @@ onMounted(() => {
             <div
               v-for="item in cartItems"
               :key="item.id"
-              class="flex gap-4 border-b border-[#e7dccf] pb-5 dark:border-[#514337]"
+              class="flex gap-4 border-b border-[#e7dccf] pb-5"
             >
               <img :src="item.image" :alt="item.name" class="h-28 w-20 rounded-xl object-cover" />
               <div class="flex flex-1 flex-col justify-between">
@@ -1396,10 +1358,10 @@ onMounted(() => {
           </div>
         </div>
 
-        <div v-if="cartItems.length" class="border-t border-[#e7dccf] p-6 dark:border-[#514337]">
+        <div v-if="cartItems.length" class="border-t border-[#e7dccf] p-6">
           <div class="mb-5 flex items-center justify-between text-sm font-bold">
             <span>مجموع سفارش</span>
-            <span class="text-[#79543d] dark:text-[#d3aa86]">{{ formatPrice(cartTotal) }}</span>
+            <span class="text-[#79543d]">{{ formatPrice(cartTotal) }}</span>
           </div>
           <button
             @click="checkout"
@@ -1418,11 +1380,9 @@ onMounted(() => {
     <Transition name="drawer">
       <aside
         v-if="isFavoritesOpen"
-        class="fixed left-0 top-0 z-[60] flex h-dvh w-full max-w-[420px] flex-col bg-[#faf7f1] text-[#382a20] shadow-2xl dark:bg-[#29221d] dark:text-[#f5ede4]"
+        class="fixed left-0 top-0 z-[60] flex h-dvh w-full max-w-[420px] flex-col bg-[#faf7f1] text-[#382a20] shadow-2xl"
       >
-        <div
-          class="flex items-center justify-between border-b border-[#e7dccf] p-6 dark:border-[#514337]"
-        >
+        <div class="flex items-center justify-between border-b border-[#e7dccf] p-6">
           <div>
             <h3 class="text-lg font-bold">علاقه‌مندی‌های من</h3>
             <p class="mt-1 text-[10px] text-[#9b8b7b]">
@@ -1431,7 +1391,7 @@ onMounted(() => {
           </div>
           <button
             @click="isFavoritesOpen = false"
-            class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#e5d9cb] dark:border-[#514337]"
+            class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#e5d9cb]"
             aria-label="بستن علاقه‌مندی‌ها"
           >
             <X :size="18" />
@@ -1458,7 +1418,7 @@ onMounted(() => {
             <div
               v-for="product in favoriteProducts"
               :key="product.id"
-              class="flex gap-4 rounded-2xl border border-[#e7dccf] p-3 dark:border-[#514337]"
+              class="flex gap-4 rounded-2xl border border-[#e7dccf] p-3"
             >
               <img
                 :src="product.image"
@@ -1468,7 +1428,7 @@ onMounted(() => {
               <div class="flex min-w-0 flex-1 flex-col justify-between">
                 <div>
                   <h4 class="truncate text-xs font-bold">{{ product.name }}</h4>
-                  <p class="mt-2 text-[10px] text-[#79543d] dark:text-[#d3aa86]">
+                  <p class="mt-2 text-[10px] text-[#79543d]">
                     {{ formatPrice(product.price) }}
                   </p>
                 </div>
