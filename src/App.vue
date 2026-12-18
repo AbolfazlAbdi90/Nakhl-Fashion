@@ -1052,14 +1052,14 @@ onMounted(() => {
             class="flex h-10 w-10 items-center justify-center rounded-xl border border-[#d9cbbb] text-[#79543d] transition hover:bg-[#79543d] hover:text-white"
             aria-label="نظر قبلی"
           >
-            <ArrowLeft :size="15" />
+            <ArrowLeft :size="15" class="rotate-180" />
           </button>
           <button
             @click="nextTestimonial"
             class="flex h-10 w-10 items-center justify-center rounded-xl border border-[#d9cbbb] text-[#79543d] transition hover:bg-[#79543d] hover:text-white"
             aria-label="نظر بعدی"
           >
-            <ArrowLeft :size="15" class="rotate-180" />
+            <ArrowLeft :size="15" />
           </button>
         </div>
       </div>
